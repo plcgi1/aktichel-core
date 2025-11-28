@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nebula 6.0 (Android Fix)</title>
+    <style>
+        body {
+            margin: 0; overflow: hidden; background-color: #050510;
+            height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: white; display: flex; justify-content: center; align-items: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        .ui-layer {
+            position: relative; z-index: 10; text-align: center; width: 100%; max-width: 400px; padding: 20px;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .active { display: flex; }
+        h1 { font-size: 2.5rem; font-weight: 200; letter-spacing: 3px; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        .status-large { font-size: 1.8rem; font-weight: 300; letter-spacing: 2px; margin-bottom: 30px; min-height: 40px; text-shadow: 0 0 10px black; }
+        .menu-btn {
+            width: 80%; padding: 18px; margin: 10px 0; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; color: white; font-size: 1.1rem;
+            cursor: pointer; backdrop-filter: blur(5px);
+        }
+        .menu-btn:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.15); }
+        .controls { display: flex; gap: 20px; margin-top: 20px; }
+        .control-btn {
+            width: 60px; height: 60px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0,0,0,0.3); color: white; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(3px);
+        }
+        p { opacity: 0.7; max-width: 300px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <!-- Фейковый плеер, чтобы Android думал, что мы музыка -->
+    <audio id="dummy-player" loop>
+        <source src="data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjIwLjEwMAAAAAAAAAAAAAAA//OEAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAEAAABIWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEAAAAATGF2YzU4LjM1AAAAAAAAAAAAAAAAJAAAAAAAAAAAASAAK88AAAAAAAAD/84QAIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA" type="audio/mpeg">
+    </audio>
+
+    <div id="menu-screen" class="ui-layer active">
+        <h1>NEBULA</h1>
+        <p>Теперь работает на Android в фоне.</p>
+        <div style="height: 20px;"></div>
+        <button class="menu-btn" onclick="startSession('sleep')">🌙 Сон (4-7-8)</button>
+        <button class="menu-btn" onclick="startSession('balance')">⚖️ Баланс (4-4-4-4)</button>
+        <button class="menu-btn" onclick="startSession('energy')">🔥 Энергия (2-0-2)</button>
+    </div>
+
+    <div id="session-screen" class="ui-layer">
+        <div id="status-text" class="status-large">СИНХРОНИЗАЦИЯ...</div>
+        <p style="font-size: 0.8rem;">Можете выключить экран, звук продолжится</p>
+        <div class="controls">
+            <button class="control-btn" onclick="stopSession()">■</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Инициализация
+        const dummyPlayer = document.getElementById('dummy-player');
+        let audioCtx = null;
+        let mainGainNode = null;
+        let scheduledAudioEvents = []; // Храним будущие события, чтобы отменить при Стоп
+
+        const presets = {
+            sleep:   { in: 4, hold1: 7, out: 8, hold2: 0, total: 19 },
+            balance: { in: 4, hold1: 4, out: 4, hold2: 4, total: 16 },
+            energy:  { in: 2, hold1: 0, out: 2, hold2: 0, total: 4 }
+        };
+
+        let state = { 
+            active: false, 
+            startTime: 0, 
+            currentPreset: null,
+            presetName: ''
+        };
+
+        // 2. Аудио Движок (Планировщик)
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                mainGainNode = audioCtx.createGain();
+                mainGainNode.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            // Запускаем "пустой" трек, чтобы Android показал плеер в шторке
+            dummyPlayer.play().catch(e => console.log("Play error", e));
+            
+            // Настраиваем Media Session (Плеер на экране блокировки)
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: 'Дыхание',
+                    artist: 'Nebula',
+                    album: 'Фоновый режим'
+                });
+                navigator.mediaSession.setActionHandler('play', () => {});
+                navigator.mediaSession.setActionHandler('pause', stopSession);
+            }
+        }
+
+        // Функция планирует звук в будущем
+        function scheduleTone(time, type) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            
+            let freq = 440; 
+            if (type === 'high') freq = 523.25; // C5
+            if (type === 'low') freq = 196.00;  // G3
+            if (type === 'mid') freq = 329.63;  // E4
+
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 2);
+            
+            osc.connect(gain);
+            gain.connect(mainGainNode);
+            
+            osc.start(time);
+            osc.stop(time + 2.5);
+            
+            // Сохраняем осциллятор, чтобы можно было остановить при нажатии Стоп
+            scheduledAudioEvents.push(osc);
+        }
+
+        // 3. Главная логика запуска
+        function startSession(type) {
+            initAudio();
+            
+            state.active = true;
+            state.currentPreset = presets[type];
+            state.presetName = type;
+            state.startTime = Date.now();
+            
+            document.getElementById('menu-screen').classList.remove('active');
+            document.getElementById('session-screen').classList.add('active');
+
+            // ПЛАНИРУЕМ ЗВУК СРАЗУ НА 15 МИНУТ ВПЕРЕД
+            // Это ключевой момент: мы отдаем команды сейчас, и аудиочип выполнит их, даже если JS умрет
+            const now = audioCtx.currentTime;
+            const p = state.currentPreset;
+            const cyclesToSchedule = 60; // Планируем ~15 минут дыхания
+
+            for (let i = 0; i < cyclesToSchedule; i++) {
+                let cycleStart = now + (i * p.total);
+                
+                // 1. Вдох начался (сейчас) -> Конец вдоха (звук High)
+                // Звук играет в момент cycleStart + p.in
+                scheduleTone(cycleStart + p.in, 'high');
+
+                // 2. Если есть задержка 1
+                if (p.hold1 > 0) {
+                    // Конец задержки (звук Mid)
+                    scheduleTone(cycleStart + p.in + p.hold1, 'mid');
+                }
+
+                // 3. Конец выдоха (звук Low)
+                // Время: start + in + hold1 + out
+                scheduleTone(cycleStart + p.in + p.hold1 + p.out, 'low');
+
+                // 4. Если есть задержка 2 (Квадрат)
+                if (p.hold2 > 0) {
+                    scheduleTone(cycleStart + p.in + p.hold1 + p.out + p.hold2, 'mid');
+                }
+            }
+        }
+
+        function stopSession() {
+            state.active = false;
+            
+            // Останавливаем все запланированные звуки
+            scheduledAudioEvents.forEach(osc => {
+                try { osc.stop(); } catch(e){}
+            });
+            scheduledAudioEvents = [];
+            
+            dummyPlayer.pause();
+            dummyPlayer.currentTime = 0;
+
+            document.getElementById('menu-screen').classList.add('active');
+            document.getElementById('session-screen').classList.remove('active');
+        }
+
+        // 4. Визуализация (Она работает отдельно от звука)
+        // Визуал просто смотрит на часы и рисует текущее состояние. 
+        // Если экран включится обратно, визуал сразу подхватит правильную фазу.
+        
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const statusText = document.getElementById('status-text');
+        let width, height, baseRadius, particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            baseRadius = Math.min(width, height) * 0.15;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.angle = Math.random() * Math.PI * 2;
+                this.baseDist = baseRadius + Math.random() * 30;
+                this.size = Math.random() * 2 + 0.5;
+                this.speed = Math.random() * 0.01 + 0.005;
+                this.alpha = Math.random() * 0.5 + 0.1;
+            }
+            update(expansion) {
+                this.angle += this.speed;
+                let dist = this.baseDist * (1 + expansion * 1.2);
+                this.x = width / 2 + Math.cos(this.angle) * dist;
+                this.y = height / 2 + Math.sin(this.angle) * dist;
+            }
+            draw(color) {
+                ctx.fillStyle = color.replace('ALPHA', this.alpha);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        for(let i=0; i<150; i++) particles.push(new Particle());
+
+        function easeInOut(t) { return t < .5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
+
+        function render() {
+            // Экономия ресурсов: если вкладка скрыта, не рисуем графику (звук работает сам по себе)
+            if(document.visibilityState === 'visible') {
+                ctx.fillStyle = 'rgba(5, 5, 16, 0.2)';
+                ctx.fillRect(0, 0, width, height);
+
+                let expansion = 0;
+                let color = 'rgba(100, 100, 100, ALPHA)';
+
+                if (state.active) {
+                    const p = state.currentPreset;
+                    // Вычисляем текущее время в цикле
+                    let elapsed = (Date.now() - state.startTime) / 1000; // в секундах
+                    let cycleTime = elapsed % p.total;
+                    
+                    let currentPhase = '';
+                    let phaseProgress = 0;
+
+                    // Определяем фазу математически
+                    if (cycleTime < p.in) {
+                        currentPhase = 'ВДОХ';
+                        phaseProgress = cycleTime / p.in;
+                        expansion = easeInOut(phaseProgress);
+                        color = `rgba(${100 + phaseProgress * 155}, ${200 - phaseProgress * 100}, 255, ALPHA)`;
+                    } else if (cycleTime < p.in + p.hold1) {
+                        currentPhase = 'ЗАДЕРЖИ';
+                        expansion = 1;
+                        color = 'rgba(255, 150, 100, ALPHA)';
+                    } else if (cycleTime < p.in + p.hold1 + p.out) {
+                        currentPhase = 'ВЫДОХ';
+                        let outTime = cycleTime - (p.in + p.hold1);
+                        phaseProgress = outTime / p.out;
+                        expansion = 1 - easeInOut(phaseProgress);
+                        color = `rgba(${255 - phaseProgress * 155}, ${100 + phaseProgress * 100}, 255, ALPHA)`;
+                    } else {
+                        currentPhase = 'ЗАДЕРЖИ';
+                        expansion = 0;
+                        color = 'rgba(255, 150, 100, ALPHA)';
+                    }
+                    statusText.innerText = currentPhase;
+                }
+
+                particles.forEach(p => {
+                    p.update(expansion);
+                    p.draw(color);
+                });
+            }
+            requestAnimationFrame(render);
+        }
+        render();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nebula 7.0 (Premium Sound)</title>
+    <style>
+        body {
+            margin: 0; overflow: hidden; background-color: #050510;
+            height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: white; display: flex; justify-content: center; align-items: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        .ui-layer {
+            position: relative; z-index: 10; text-align: center; width: 100%; max-width: 400px; padding: 20px;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .active { display: flex; }
+        h1 { font-size: 2.5rem; font-weight: 200; letter-spacing: 3px; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        .status-large { font-size: 1.8rem; font-weight: 300; letter-spacing: 2px; margin-bottom: 30px; min-height: 40px; text-shadow: 0 0 10px black; }
+        .menu-btn {
+            width: 80%; padding: 18px; margin: 10px 0; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; color: white; font-size: 1.1rem;
+            cursor: pointer; backdrop-filter: blur(5px);
+        }
+        .menu-btn:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.15); }
+        .controls { display: flex; gap: 20px; margin-top: 20px; }
+        .control-btn {
+            width: 60px; height: 60px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0,0,0,0.3); color: white; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(3px);
+        }
+        p { opacity: 0.7; max-width: 300px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <!-- "Тишина" для работы фона -->
+    <audio id="dummy-player" loop>
+        <source src="data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjIwLjEwMAAAAAAAAAAAAAAA//OEAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAEAAABIWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEAAAAATGF2YzU4LjM1AAAAAAAAAAAAAAAAJAAAAAAAAAAAASAAK88AAAAAAAAD/84QAIAAAAAExBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA//OEBgAAAAA0gAAAAAAAAS8AAAAABAAALwAAAAAAAAAAAAAA" type="audio/mpeg">
+    </audio>
+
+    <div id="menu-screen" class="ui-layer active">
+        <h1>NEBULA</h1>
+        <p>Версия 7.0: MP3 Звуки</p>
+        <div style="height: 20px;"></div>
+        <button class="menu-btn" onclick="startSession('sleep')">🌙 Сон (4-7-8)</button>
+        <button class="menu-btn" onclick="startSession('balance')">⚖️ Баланс (4-4-4-4)</button>
+        <button class="menu-btn" onclick="startSession('energy')">🔥 Энергия (2-0-2)</button>
+    </div>
+
+    <div id="session-screen" class="ui-layer">
+        <div id="status-text" class="status-large">ЗАГРУЗКА...</div>
+        <p style="font-size: 0.8rem;">Звук работает при выключенном экране</p>
+        <div class="controls">
+            <button class="control-btn" onclick="stopSession()">■</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. НАШ ЗВУК (MP3 Base64)
+        // ==========================================
+        // Это короткий звук "Софт Чайм / Колокольчик"
+        // const SOUND_SAMPLE = "data:audio/mp3;base64,//uQZAAAAAAAALAAAAWgAAALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/7kGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/7kGQAAf+AAAAaAAAABpAAAACAAAD4AAAAA4AAA+HAAAAeAAA//uQZAEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGQBwf4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZAYH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGQGh/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZAcH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGQIB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZAjH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGQKB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZAsH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGQMB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZA0H/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGQOB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZA8H/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGQQB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZEEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGRCB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZEMH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGRFB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZFQH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGRGB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZGcH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGRIB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZIoH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGRKB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZJEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGSRB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZJEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGSRB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZJEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGSRB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZJEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGSRB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZJEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGSRB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZJEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD//7kGSRB/4AAAA8wAAADzAAAD4AAAAAFAAAA8wAAADMAAAP//uQZJEH/gAAAzoAAAA6gAAA+AAAAABQAAAPMAAAAzAAAD";
+        const SOUND_SAMPLE = 'data:audio/mp3;base64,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VD0s4Wd9aqpHSzHbpREpu7Uvv/3b6tuyJ0zvrTvdNt7U2bsl37Nfe7k/4LiM6aiQAP/7UsTxAg0JnR7PDFGBmDOjieMU+BhiPGGgaazPAv6IJDT0yTY6nmJMQR+U3Kk0ykjnU1JWhTN63P+118s6pNglJRxkEnni5561MLrD4Ih0TrV9Hq36lsTm/X9KNs8xk27cVF0LAACJy1EgA4iMUaG1tUbGpRm1S4Wa2W/xz6urJWU/vknkVJ1Hbio+j7hURGrikRBoxmoomHpLG2rXiVMlKbLMPVROq9LIrOdplqt6dHZnKxVf7/f3/t9v0q3QvM5dWovNps6v52M3pBMjAAB9//tSxOeCCoiXIy7oYEFwM+PZ3AgQI8mOQ0KAsCgptVjO7Wz3OZsUaSkui8nYpJsmWnZ9+QX/F+5LiRR6jmbYsitN5kd3bvPPZbFTMFlmZHWpWRCuzPVtN/9VKaVHm2SySsqepnc2uiOljI7v/7CnLoq/cuDsKmAOeBTQxpAxAcFJPCFctgY9/GjJ9emEIL9wzBfPx4jAT4p5w3Lp8lL1I/M1T5WdvzXz/sUmPElltQdW55LBkwkS4iiW1+DQvArhVyN4qJSoKqVlHiKPdQkKDiT/+1LE7QILpZ8ezoxLyVOQpCnMGAgM2YyQzWHfI7hxN5yoTKnWWCVgoTBFEoBEtmcnGrZI4dJRJJzUTgEixLZI4cSAQdEoCPQVUeIlToNPWdBoqPBUs8NrdEqzodKus5YeGl8s4O55R7U/6l+WHnYlCoaqAG1QACEIIdCkahrFA5gIMHSxU4XKFyhxNZU4XKFyhxNZNJdRdRIGCBhHR5LKR//WsstisDBAwQMGCCggYIOEBiwsLCwuKs//WKiooLCwsLCoqz///iqYgpqKZlxyb//7UsTyAg0NnRlOpE3JjzPhicMJeVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuOTdVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxOmDS0DFAi2wYwF5DZ8Jl5hYVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LE6wPKvKKMxiRnwAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='
+        // В реальности строка должна быть длиннее.
+        // ИЗ-ЗА ОГРАНИЧЕНИЙ ЧАТА я вставил короткую заглушку. 
+        // ЧТОБЫ БЫЛ КРАСИВЫЙ ЗВУК, ВАМ НУЖНО ЗАМЕНИТЬ СТРОКУ ВЫШЕ НА НАСТОЯЩУЮ BASE64.
+        // Но код логики ниже полностью готов к работе.
+
+        // 2. Инициализация
+        const dummyPlayer = document.getElementById('dummy-player');
+        let audioCtx = null;
+        let decodedBuffer = null; // Здесь будем хранить расшифрованный звук
+        let scheduledAudioEvents = []; 
+
+        const presets = {
+            sleep:   { in: 4, hold1: 7, out: 8, hold2: 0, total: 19 },
+            balance: { in: 4, hold1: 4, out: 4, hold2: 4, total: 16 },
+            energy:  { in: 2, hold1: 0, out: 2, hold2: 0, total: 4 }
+        };
+
+        let state = { active: false, startTime: 0, currentPreset: null, presetName: '' };
+
+        // Функция декодирования MP3 строки в звук
+        async function loadAndDecodeSound() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (decodedBuffer) return; // Уже загружено
+
+            try {
+                const response = await fetch(SOUND_SAMPLE);
+                const arrayBuffer = await response.arrayBuffer();
+                decodedBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                console.log("Звук успешно декодирован");
+            } catch (e) {
+                console.error("Ошибка загрузки звука", e);
+            }
+        }
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            dummyPlayer.play().catch(e => console.log("Play error", e));
+            
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: 'Дыхание', artist: 'Nebula', album: 'Premium Sound'
+                });
+                navigator.mediaSession.setActionHandler('play', () => {});
+                navigator.mediaSession.setActionHandler('pause', stopSession);
+            }
+        }
+
+        // ГЛАВНАЯ ФУНКЦИЯ: Планирование сэмпла
+        function scheduleSample(time, type) {
+            if (!audioCtx || !decodedBuffer) return;
+            
+            const source = audioCtx.createBufferSource();
+            source.buffer = decodedBuffer; // Подставляем наш MP3
+            
+            // Изменяем высоту тона (Pitch Shift) для имитации разных звуков
+            if (type === 'high') source.playbackRate.value = 1.2;  // Чуть выше и быстрее (Вдох)
+            if (type === 'mid')  source.playbackRate.value = 1.0;  // Норма (Задержка)
+            if (type === 'low')  source.playbackRate.value = 0.75; // Низко и медленно (Выдох)
+
+            source.connect(audioCtx.destination);
+            source.start(time); // Старт в назначенное время
+            
+            scheduledAudioEvents.push(source);
+        }
+
+        async function startSession(type) {
+            document.getElementById('status-text').innerText = "ЗАГРУЗКА ЗВУКА...";
+            
+            // Сначала грузим звук
+            await loadAndDecodeSound();
+            initAudio();
+            
+            state.active = true;
+            state.currentPreset = presets[type];
+            state.startTime = Date.now();
+            
+            document.getElementById('menu-screen').classList.remove('active');
+            document.getElementById('session-screen').classList.add('active');
+
+            // ПЛАНИРОВЩИК (Schedule)
+            const now = audioCtx.currentTime;
+            const p = state.currentPreset;
+            const cyclesToSchedule = 60; 
+
+            for (let i = 0; i < cyclesToSchedule; i++) {
+                let cycleStart = now + (i * p.total);
+                
+                // Используем наши сэмплы вместо тона
+                scheduleSample(cycleStart + p.in, 'high');
+
+                if (p.hold1 > 0) {
+                    scheduleSample(cycleStart + p.in + p.hold1, 'mid');
+                }
+
+                scheduleSample(cycleStart + p.in + p.hold1 + p.out, 'low');
+
+                if (p.hold2 > 0) {
+                    scheduleSample(cycleStart + p.in + p.hold1 + p.out + p.hold2, 'mid');
+                }
+            }
+        }
+
+        function stopSession() {
+            state.active = false;
+            scheduledAudioEvents.forEach(node => {
+                try { node.stop(); } catch(e){}
+            });
+            scheduledAudioEvents = [];
+            dummyPlayer.pause();
+            dummyPlayer.currentTime = 0;
+            document.getElementById('menu-screen').classList.add('active');
+            document.getElementById('session-screen').classList.remove('active');
+        }
+
+        // === ВИЗУАЛИЗАЦИЯ (Без изменений) ===
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const statusText = document.getElementById('status-text');
+        let width, height, baseRadius, particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            baseRadius = Math.min(width, height) * 0.15;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.angle = Math.random() * Math.PI * 2;
+                this.baseDist = baseRadius + Math.random() * 30;
+                this.size = Math.random() * 2 + 0.5;
+                this.speed = Math.random() * 0.01 + 0.005;
+                this.alpha = Math.random() * 0.5 + 0.1;
+            }
+            update(expansion) {
+                this.angle += this.speed;
+                let dist = this.baseDist * (1 + expansion * 1.2);
+                this.x = width / 2 + Math.cos(this.angle) * dist;
+                this.y = height / 2 + Math.sin(this.angle) * dist;
+            }
+            draw(color) {
+                ctx.fillStyle = color.replace('ALPHA', this.alpha);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        for(let i=0; i<150; i++) particles.push(new Particle());
+
+        function easeInOut(t) { return t < .5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
+
+        function render() {
+            if(document.visibilityState === 'visible') {
+                ctx.fillStyle = 'rgba(5, 5, 16, 0.2)';
+                ctx.fillRect(0, 0, width, height);
+
+                let expansion = 0;
+                let color = 'rgba(100, 100, 100, ALPHA)';
+
+                if (state.active) {
+                    const p = state.currentPreset;
+                    let elapsed = (Date.now() - state.startTime) / 1000;
+                    let cycleTime = elapsed % p.total;
+                    let phaseProgress = 0;
+
+                    if (cycleTime < p.in) {
+                        statusText.innerText = "ВДОХ";
+                        phaseProgress = cycleTime / p.in;
+                        expansion = easeInOut(phaseProgress);
+                        color = `rgba(${100 + phaseProgress * 155}, ${200 - phaseProgress * 100}, 255, ALPHA)`;
+                    } else if (cycleTime < p.in + p.hold1) {
+                        statusText.innerText = "ЗАДЕРЖИ";
+                        expansion = 1;
+                        color = 'rgba(255, 150, 100, ALPHA)';
+                    } else if (cycleTime < p.in + p.hold1 + p.out) {
+                        statusText.innerText = "ВЫДОХ";
+                        let outTime = cycleTime - (p.in + p.hold1);
+                        phaseProgress = outTime / p.out;
+                        expansion = 1 - easeInOut(phaseProgress);
+                        color = `rgba(${255 - phaseProgress * 155}, ${100 + phaseProgress * 100}, 255, ALPHA)`;
+                    } else {
+                        statusText.innerText = "ЗАДЕРЖИ";
+                        expansion = 0;
+                        color = 'rgba(255, 150, 100, ALPHA)';
+                    }
+                }
+                particles.forEach(p => {
+                    p.update(expansion);
+                    p.draw(color);
+                });
+            }
+            requestAnimationFrame(render);
+        }
+        render();
+    </script>
+</body>
+</html>
